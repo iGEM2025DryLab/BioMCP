@@ -1,0 +1,12 @@
+
+{
+  "mcpServers": {
+    "bio-mcp-http": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-proxy", "http://127.0.0.1:3003"],
+      "env": {
+        "BIO_MCP_URL": "http://127.0.0.1:3003"
+      }
+    }
+  }
+}

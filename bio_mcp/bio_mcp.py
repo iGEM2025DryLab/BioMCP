@@ -59,9 +59,14 @@ For more information, see README.md
     
     # Interactive command
     interactive_parser = subparsers.add_parser('interactive', help='Start interactive mode')
+    interactive_parser.add_argument('--transport', choices=['stdio', 'http'], default='stdio', help='Transport type')
+    interactive_parser.add_argument('--server-url', default='http://127.0.0.1:3001', help='HTTP server URL')
     
     # Server command  
     server_parser = subparsers.add_parser('server', help='Start MCP server only')
+    server_parser.add_argument('--transport', choices=['stdio', 'http'], default='stdio', help='Transport type')
+    server_parser.add_argument('--host', default='127.0.0.1', help='HTTP server host')
+    server_parser.add_argument('--port', type=int, default=3001, help='HTTP server port')
     
     # GUI command
     gui_parser = subparsers.add_parser('gui', help='Launch web GUI')
@@ -70,6 +75,8 @@ For more information, see README.md
     host_parser = subparsers.add_parser('host', help='Start host application')
     host_parser.add_argument('--interactive', action='store_true', help='Run in interactive mode')
     host_parser.add_argument('--server-command', default='python3 run_server.py', help='Server command')
+    host_parser.add_argument('--transport', choices=['stdio', 'http'], default='stdio', help='Transport type')
+    host_parser.add_argument('--server-url', default='http://127.0.0.1:3001', help='HTTP server URL')
     
     args = parser.parse_args()
     
@@ -83,14 +90,22 @@ For more information, see README.md
     
     try:
         if args.command == 'interactive':
-            print("🚀 Starting Bio MCP in interactive mode...")
+            print(f"🚀 Starting Bio MCP in interactive mode ({args.transport} transport)...")
             python_cmd = get_best_python()
-            os.system(f"{python_cmd} run_host.py --interactive")
+            if args.transport == 'http':
+                cmd = f"{python_cmd} run_host.py --interactive --transport http --server-url {args.server_url}"
+            else:
+                cmd = f"{python_cmd} run_host.py --interactive"
+            os.system(cmd)
             
         elif args.command == 'server':
-            print("🔧 Starting Bio MCP server...")
+            print(f"🔧 Starting Bio MCP server ({args.transport} transport)...")
             python_cmd = get_best_python()
-            os.system(f"{python_cmd} run_server.py")
+            if args.transport == 'http':
+                cmd = f"{python_cmd} run_server.py --transport http --host {args.host} --port {args.port}"
+            else:
+                cmd = f"{python_cmd} run_server.py"
+            os.system(cmd)
             
         elif args.command == 'gui':
             print("🌐 Starting Bio MCP web GUI...")
@@ -99,13 +114,15 @@ For more information, see README.md
             
         elif args.command == 'host':
             python_cmd = get_best_python()
-            cmd = f"{python_cmd} run_host.py"
+            cmd = f"{python_cmd} run_host.py --transport {args.transport}"
             if args.interactive:
                 cmd += " --interactive"
-            if args.server_command != 'python3 run_server.py':
+            if args.transport == 'http':
+                cmd += f" --server-url {args.server_url}"
+            elif args.server_command != 'python3 run_server.py':
                 cmd += f" --server-command '{args.server_command}'"
             
-            print(f"🚀 Starting Bio MCP host...")
+            print(f"🚀 Starting Bio MCP host ({args.transport} transport)...")
             os.system(cmd)
             
     except KeyboardInterrupt:

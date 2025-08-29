@@ -135,6 +135,17 @@ def main():
         help="Command to start the Bio MCP Server"
     )
     parser.add_argument(
+        "--transport",
+        choices=["stdio", "http"],
+        default="stdio",
+        help="Transport type for MCP communication (default: stdio)"
+    )
+    parser.add_argument(
+        "--server-url",
+        default="http://127.0.0.1:3001",
+        help="URL of HTTP MCP server (used with --transport http)"
+    )
+    parser.add_argument(
         "--interactive",
         action="store_true",
         help="Run in interactive mode for testing"
@@ -160,7 +171,14 @@ def main():
     server_command = args.server_command.split()
     
     async def run_host():
-        host = BioMCPHost(server_command)
+        if args.transport == "stdio":
+            from bio_mcp_host.host import BioMCPHost
+            host = BioMCPHost(server_command)
+        elif args.transport == "http":
+            from bio_mcp_host.http_host import BioMCPHTTPHost
+            host = BioMCPHTTPHost(args.server_url)
+        else:
+            raise ValueError(f"Unsupported transport: {args.transport}")
         
         try:
             await host.start()
